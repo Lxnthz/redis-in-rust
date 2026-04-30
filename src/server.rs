@@ -1506,13 +1506,6 @@ impl Server {
         }
         drop(db);
 
-        // Re-execute with separate borrow
-        let queue2 = {
-            // we already consumed it; need to re-run
-            // Actually we need to save the queue first. Let's redo properly.
-            vec![]
-        };
-
         // Send array of results
         // Since we consumed the queue, re-do cleanly:
         self.send_to(conn_id, encode_resp(&RespValue::Array(Some(vec![]))));
