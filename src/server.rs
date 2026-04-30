@@ -195,28 +195,6 @@ impl Server {
 
     fn process_connection_buffer(&mut self, conn_id: usize) {
         let is_master = self.connections.get(&conn_id).map(|c| c.is_master).unwrap_or(false);
-
-        loop {
-            let buf_clone = match self.connections.get(&conn_id) {
-                Some(c) => c.read_buf.clone(),
-                None => return,
-            };
-
-            let mut tmp_buf = buf_clone.clone();
-            // Try to extract one command
-            let commands = extract_resp_commands(&mut tmp_buf, &[]);
-
-            // apply back
-            if let Some(conn) = self.connections.get_mut(&conn_id) {
-                conn.read_buf = tmp_buf.clone();
-            }
-
-            // We need to re-run extraction properly
-            // Actually re-do it with full in-place extraction:
-            break;
-        }
-
-        // Proper extraction:
         let commands = {
             let conn = match self.connections.get_mut(&conn_id) {
                 Some(c) => c,
