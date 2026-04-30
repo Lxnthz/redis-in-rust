@@ -1,22 +1,43 @@
 #![allow(unused_imports)]
-use std::net::TcpListener;
+mod config;
+mod db;
+mod encoding;
+mod persistence;
+mod replication;
+mod server;
+mod commands;
+mod types;
+mod geo;
+
+use std::net::{TcpListener, TcpStream};
+use std::io::{self, Read};
+use std::time::{Duration, Instant};
+use std::collections:HashMap;
+use std::sync::{Arc, Mutex};
+use std::thread;
+
+use config::ServerConfig;
+use db::Db;
+use persistence::{load_rdb, initialize_aof, replay_aof};
+use replication::connect_to_master;
+use server::Server;
 
 fn main() {
-    // You can use print statements as follows for debugging, they'll be visible when running tests.
-    println!("Logs from your program will appear here!");
+    eprintln!("Logs from your program will appear here!");
 
-    // Uncomment the code below to pass the first stage
-    //
-    let listener = TcpListener::bind("127.0.0.1:6379").unwrap();
-    
-    for stream in listener.incoming() {
-        match stream {
-            Ok(_stream) => {
-                println!("accepted new connection");
-            }
-            Err(e) => {
-                println!("error: {}", e);
-            }
-        }
+    let args: Vec<String> = std::env::args().collect();
+    let config = Arc::new(Mutex::new(ServerConfig::from_args(&args)));
+    let db = Arc::new(Mutex::new(Db::new()));
+
+    {
+      let cfg = config.lock().unwrap();
+      load_rdb(&cfg, &mut db.lock().unwrap());
+      initialize_aof(&cfg);
     }
+
+    replay_aof(&config, &db);
+
+    let mut srv = Server::new(config.clone(), db.clone());
+
+    srv.run();
 }
