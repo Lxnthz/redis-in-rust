@@ -51,6 +51,15 @@ impl StoreValue {
             StoreValue::ZSetVal(e) => e.expires_at,
         }
     }
+
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            StoreValue::StringVal(_) => "string",
+            StoreValue::ListVal(_) => "list",
+            StoreValue::StreamVal(_) => "stream",
+            StoreValue::ZSetVal(_) => "zset",
+        }
+    }
 }
 
 #[derive(Debug, Clone)]

@@ -16,7 +16,7 @@ pub struct ServerConfig {
   pub appendfsync: String,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum Role {
   Master,
   Slave,
@@ -32,6 +32,7 @@ impl ServerConfig {
       master_host: None,
       master_port: None,
       master_replid: random_replid(),
+      master_repl_offset: 0,
       appendonly: false,
       appenddirname: "appendonlydir".to_string(),
       appendfilename: "appendonly.aof".to_string(),

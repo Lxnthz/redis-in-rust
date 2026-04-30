@@ -37,15 +37,15 @@ pub fn encode_bulk_string(s: Option<&str>) -> Vec<u8> {
   encode_resp(&RespValue::BulkString(s.map(|v| v.to_string())))
 }
 
-pub fn encode_array(items: Option<Vec<RespValue>>) -> Vec<u8> {
-  encode_resp(&RespValue::Array(items))
+pub fn encode_array(items: &[RespValue]) -> Vec<u8> {
+  encode_resp(&RespValue::Array(Some(items.to_vec())))
 }
 
 pub fn encode_null_array() -> Vec<u8> {
   b"*-1\r\n".to_vec()
 }
 
-pub fn encode_strings_array(items: Vec<&str>) -> Vec<u8> {
+pub fn encode_strings_array(items: &[String]) -> Vec<u8> {
   let resp: Vec<RespValue> = items
     .iter()
     .map(|s| RespValue::BulkString(Some(s.clone())))
