@@ -1,35 +1,78 @@
+use std::collections::HashMap;
+use std::time::Instant;
+
+#[derive(Debug, Clone)]
+pub struct StringEntry {
+    pub value: String,
+    pub expires_at: Option<Instant>,
+}
+
+#[derive(Debug, Clone)]
+pub struct ListEntry {
+    pub value: Vec<String>,
+    pub expires_at: Option<Instant>,
+}
+
+#[derive(Debug, Clone)]
+pub struct StreamItem {
+    pub id: String,
+    pub fields: HashMap<String, String>,
+}
+
+#[derive(Debug, Clone)]
+pub struct StreamEntry {
+    pub value: Vec<StreamItem>,
+    pub expires_at: Option<Instant>,
+    pub last_ms: u64,
+    pub last_seq: u64,
+}
+
+#[derive(Debug, Clone)]
 pub struct ZSetEntry {
-  // member -> score
-  pub scores: HashMap<String, f64>,
-  // member -> (lon, lat)
-  pub geo: HashMap<String, (f64, f64)>,
-  pub expired_at: Option<Instant>,
+    pub scores: HashMap<String, f64>,
+    pub geo: HashMap<String, (f64, f64)>,
+    pub expires_at: Option<Instant>,
+}
+
+#[derive(Debug, Clone)]
+pub enum StoreValue {
+    StringVal(StringEntry),
+    ListVal(ListEntry),
+    StreamVal(StreamEntry),
+    ZSetVal(ZSetEntry),
+}
+
+impl StoreValue {
+    pub fn expires_at(&self) -> Option<Instant> {
+        match self {
+            StoreValue::StringVal(e) => e.expires_at,
+            StoreValue::ListVal(e) => e.expires_at,
+            StoreValue::StreamVal(e) => e.expires_at,
+            StoreValue::ZSetVal(e) => e.expires_at,
+        }
+    }
 }
 
 #[derive(Debug, Clone)]
 pub enum RespValue {
-  SimpleString(String),
-  Error(String),
-  Integer(i64),
-  BulkString(Option<String>),
-  Array(Option<Vec<RespValue>>),
+    SimpleString(String),
+    Error(String),
+    Integer(i64),
+    BulkString(Option<String>),
+    Array(Option<Vec<RespValue>>),
 }
 
 impl RespValue {
-  // Helper methods to create common RESP values
-  pub fn ok() -> Self {
-    RespValue::SimpleString("OK".to_string())
-  }
-  // Null bulk string and null array are represented as None
-  pub fn null_bulk() -> Self {
-    RespValue::BulkString(None)
-  }
-  // Null array is represented as None
-  pub fn null_array() -> Self {
-    RespValue::Array(None)
-  }
-  // Helper method to create an error response
-  pub fn err(msg: &str) -> Self {
-    RespValue::Error(msg.into())
-  }
+    pub fn ok() -> Self {
+        RespValue::SimpleString("OK".to_string())
+    }
+    pub fn null_bulk() -> Self {
+        RespValue::BulkString(None)
+    }
+    pub fn null_array() -> Self {
+        RespValue::Array(None)
+    }
+    pub fn err(msg: &str) -> Self {
+        RespValue::Error(msg.into())
+    }
 }
