@@ -134,17 +134,16 @@ pub fn parse_geosearch_arguments(parts: &[String]) -> Option<GeoSearchQuery> {
       }
     }
 
-    Some(GeoSearchQuery {
-      key,
-      center_lon,
-      center_lat,
-      from_member,
-      radius,
-      unit,
-      withdist,
-      withcoord,
-      sort_desc,
-      count,
-    })
-  }
+  Some(GeoSearchQuery {
+    key,
+    center_lon,
+    center_lat,
+    from_member,
+    radius,
+    unit,
+    withdist,
+    withcoord,
+    sort_desc,
+    count,
+  })
 }
