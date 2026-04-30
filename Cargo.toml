@@ -5,6 +5,7 @@ authors = ["Codecrafters <hello@codecrafters.io>"]
 edition = "2024"
 
 [[bin]]
+name = "codecrafters-redis"
 path = "src/main.rs"
 
 [dependencies]
