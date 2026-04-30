@@ -30,7 +30,7 @@ pub fn encode_error(msg: &str) -> Vec<u8> {
 }
 
 pub fn encode_integer(n: i64) -> Vec<u8> {
-  encode resp(&RespValue::Integer(n))
+  encode_resp(&RespValue::Integer(n))
 }
 
 pub fn encode_bulk_string(s: Option<&str>) -> Vec<u8> {
@@ -38,7 +38,7 @@ pub fn encode_bulk_string(s: Option<&str>) -> Vec<u8> {
 }
 
 pub fn encode_array(items: Option<Vec<RespValue>>) -> Vec<u8> {
-  encode_resp(&RespValue::Array(Some(items.to_vec())))
+  encode_resp(&RespValue::Array(items))
 }
 
 pub fn encode_null_array() -> Vec<u8> {
@@ -114,7 +114,7 @@ pub fn extract_resp_commands(buffer: &mut Vec<u8>, new_data: &[u8]) -> Vec<(Vec<
 
     match parse_resp_array_message(buffer, offset) {
       None => break, // No more complete messages
-      sOME((parts, next_offset)) => {
+      Some((parts, next_offset)) => {
         let raw = buffer[offset..next_offset].to_vec();
         commands.push((parts, raw));
         offset = next_offset;

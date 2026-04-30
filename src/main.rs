@@ -12,14 +12,12 @@ mod geo;
 use std::net::{TcpListener, TcpStream};
 use std::io::{self, Read};
 use std::time::{Duration, Instant};
-use std::collections:HashMap;
 use std::sync::{Arc, Mutex};
 use std::thread;
 
 use config::ServerConfig;
 use db::Db;
 use persistence::{load_rdb, initialize_aof, replay_aof};
-use replication::connect_to_master;
 use server::Server;
 
 fn main() {

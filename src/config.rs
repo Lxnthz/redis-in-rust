@@ -40,35 +40,35 @@ impl ServerConfig {
 
     let mut i = 1usize;
 
-    while i < argv.len() {
-      match argv[i].as_str() {
+    while i < args.len() {
+      match args[i].as_str() {
         // --port is used to specify the port the server listens on
-        "--port" if i + 1 < argv.len() => {
-          cfg.listen_port = argv[i + 1].parse().unwrap_or(6379);
+        "--port" if i + 1 < args.len() => {
+          cfg.listen_port = args[i + 1].parse().unwrap_or(6379);
           i += 2;
         }
 
         // --dir is used to specify the directory where the RDB file is stored
-        "--dir" if i + 1 < argv.len() => {
-          cfg.rdb_dir = argv[i + 1].clone();
+        "--dir" if i + 1 < args.len() => {
+          cfg.rdb_dir = args[i + 1].clone();
           i += 2;
         }
 
         // --dbfilename is used to specify the name of the RDB file
-        "--dbfilename" if i + 1 < argv.len() => {
-          cfg.dbfilename = argv[i + 1].clone();
+        "--dbfilename" if i + 1 < args.len() => {
+          cfg.dbfilename = args[i + 1].clone();
           i += 2;
         }
 
         // --replica-of is used to specify the master host and port for replication
-        "--replica-of" if i + 1 < argv.len() => {
+        "--replica-of" if i + 2 < args.len() => {
           // Either "host port" as one arg split by space, or two separate args
-          let next = 7argv[i + 1];
+          let next = &args[i + 1];
           let parts: Vec<&str> = next.split_whitespace().collect();
 
           if parts.len() == 2 {
-            cfg.master_host = Some(argv[i + 1].clone());
-            cfg.master_port = Some(argv[i + 2].parse().unwrap_or(6379));
+            cfg.master_host = Some(args[i + 1].clone());
+            cfg.master_port = Some(args[i + 2].parse().unwrap_or(6379));
             i += 3;
           } else {
             i += 1;
@@ -78,26 +78,26 @@ impl ServerConfig {
         }
 
         // --appendonly is used to enable AOF persistence
-        "--appendonly" if i + 1 < argv.len() => {
-          cfg.appendonly = argv[i + 1].to_lowercase() == "yes";
+        "--appendonly" if i + 1 < args.len() => {
+          cfg.appendonly = args[i + 1].to_lowercase() == "yes";
           i += 2;
         }
 
         // --appenddirname is used to specify the directory where AOF files are stored
-        "--appenddirname" if i + 1 < argv.len() => {
-          cfg.appenddirname = argv[i + 1].clone();
+        "--appenddirname" if i + 1 < args.len() => {
+          cfg.appenddirname = args[i + 1].clone();
           i += 2;
         }
 
         // --appendfilename is used to specify the name of the AOF file
-        "--appendfilename" if i + 1 < argv.len() => {
-          cfg.appendfilename = argv[i + 1].clone();
+        "--appendfilename" if i + 1 < args.len() => {
+          cfg.appendfilename = args[i + 1].clone();
           i += 2;
         }
 
         // --appendfsync is used to specify the fsync policy for AOF persistence
-        "--appendfsync" if i + 1 < argv.len() => {
-          cfg.appendfsync = argv[i + 1].to_lowercase();
+        "--appendfsync" if i + 1 < args.len() => {
+          cfg.appendfsync = args[i + 1].to_lowercase();
           i += 2;
         }
         

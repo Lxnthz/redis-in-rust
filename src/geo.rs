@@ -11,8 +11,8 @@ pub fn validate_geo_coordinates(lon: f64, lat: f64) -> bool {
 pub fn interleave_26_bits(x: u64, y: u64) -> u64 {
   let mut result = 0u64;
   for bit in 0..26u64 {
-    result |= ((x >> bit) & 1) << (2 * bit + 1)
-    result |= ((y >> bit) & 1) << (2 * bit)
+    result |= ((x >> bit) & 1) << (2 * bit + 1);
+    result |= ((y >> bit) & 1) << (2 * bit);
   }
   result
 }
@@ -27,7 +27,15 @@ fn deinterleave_26_bits(value: u64) -> (u64, u64) {
   (x, y)
 }
 
-fn calculate_geo_score(score: f64) -> (f64, f64) {
+pub fn calculate_geo_score(lon: f64, lat: f64) -> f64 {
+  let lon_range = GEO_LON_MAX - GEO_LON_MIN;
+  let lat_range = GEO_LAT_MAX - GEO_LAT_MIN;
+  let lon_fixed = (((lon - GEO_LON_MIN) / lon_range) * ((1u64 << 26) as f64)).floor() as u64;
+  let lat_fixed = (((lat - GEO_LAT_MIN) / lat_range) * ((1u64 << 26) as f64)).floor() as u64;
+  interleave_26_bits(lon_fixed, lat_fixed) as f64
+}
+
+pub fn decode_geo_score(score: f64) -> (f64, f64) {
   let score_int = score as u64;
   let (lon_fixed, lat_fixed) = deinterleave_26_bits(score_int);
   let max_val = 1u64 << 26;
@@ -72,10 +80,9 @@ pub struct GeoSearchQuery {
 }
 
 pub fn parse_geosearch_arguments(parts: &[String]) -> Option<GeoSearchQuery> {
-y> {
-    if parts.len() < 8 {
-      return None; // Not enough arguments
-    }
+  if parts.len() < 8 {
+    return None; // Not enough arguments
+  }
 
     let key = parts[1].clone();
     let mut index = 2usize;
@@ -85,7 +92,7 @@ y> {
 
     match parts[index].to_uppercase().as_str() {
       "FROMMEMBER" => {
-        if index + 1 >= parts.len() { return: None; }
+        if index + 1 >= parts.len() { return None; }
         from_member = Some(parts[index + 1].clone());
         index += 2;
       }

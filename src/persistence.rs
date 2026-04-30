@@ -311,7 +311,8 @@ pub fn parse_set_expiry(parts: &[String]) -> Option<std::time::Instant> {
 }
 
 fn xadd_internal(db: &mut Db, parts: &[String]) {
-    use crate::db::{StreamEntry, generate_stream_id};
+    use crate::db::generate_stream_id;
+    use crate::types::StreamEntry;
 
     let key = &parts[1];
     let id_token = &parts[2];
